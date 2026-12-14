@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absen Kelas - XI RPL A</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>SMK NEGERI 1 PUSAKANAGARA</h1>
+    <p>Absen Kelas - XI RPL A</p>
+  </div>
+  <p id="tanggalHari"></p>
+</header>
+
+<main>
+  <!-- FORM ABSEN -->
+  <section class="card">
+    <h2>Form Absen Siswa</h2>
+    <div class="row">
+      <div>
+        <label>Nama Siswa</label>
+        <input type="text" id="nama" placeholder="">
+      </div>
+      <div>
+        <label>No. Absen</label>
+        <input type="text" id="nis" placeholder="">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Kelas</label>
+        <select id="kelas">
+          <option>XI RPL A</option>
+          <option>XI RPL B</option>
+          <option>XI RPL C</option>
+        </select>
+      </div>
+      <div>
+        <label>Status Kehadiran</label>
+        <select id="status">
+          <option value="Hadir">Hadir </option>
+          <option value="Izin">Izin </option>
+          <option value="Sakit">Sakit </option>
+          <option value="Alpa">Alpa </option>
+        </select>
+      </div>
+    </div>
+    <label>Tanggal</label>
+    <input type="date" id="tanggal">
+    <label>Keterangan (Opsional)</label>
+    <input type="text" id="keterangan" placeholder="">
+    <button onclick="tambahAbsen()">Simpan Absen</button>
+  </section>
+
+  <!-- REKAP -->
+  <section class="card">
+    <h2>Daftar Absen Hari Ini</h2>
+    <div class="rekap">
+      <div>Hadir: <span id="jmlHadir">0</span></div>
+      <div>Izin: <span id="jmlIzin">0</span></div>
+      <div>Sakit: <span id="jmlSakit">0</span></div>
+      <div>Alpa: <span id="jmlAlpa">0</span></div>
+      <div>Total: <span id="jmlTotal">0</span></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Nama</th>
+          <th>NIS</th>
+          <th>Kelas</th>
+          <th>Tanggal</th>
+          <th>Status</th>
+          <th>Keterangan</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tabelAbsen"></tbody>
+    </table>
+    <br>
+    <button class="btn-hapus" onclick="hapusSemua()">Hapus Semua</button>
+  </section>
+</main>
+
+<footer>
+  <p>2026 - Absen Kelas | Chantika Septiani - XI RPL A</p>
+</footer>
+
+<script>
+  let dataAbsen = JSON.parse(localStorage.getItem('absenKelas')) || [];
+
+  const hariIni = new Date().toISOString().split('T')[0];
+  document.getElementById('tanggal').value = hariIni;
+  document.getElementById('tanggalHari').textContent = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  function tambahAbsen(){
+    const nama = document.getElementById('nama').value.trim();
+    const nis = document.getElementById('nis').value.trim();
+    const kelas = document.getElementById('kelas').value;
+    const status = document.getElementById('status').value;
+    const tanggal = document.getElementById('tanggal').value;
+    const keterangan = document.getElementById('keterangan').value.trim();
+
+    if(!nama || !nis || !tanggal){
+      alert('Nama, NIS, dan Tanggal harus diisi!');
+      return;
+    }
+
+    dataAbsen.push({ nama, nis, kelas, status, tanggal, keterangan });
+    localStorage.setItem('absenKelas', JSON.stringify(dataAbsen));
+    tampilkan();
+    document.getElementById('nama').value = '';
+    document.getElementById('nis').value = '';
+    document.getElementById('keterangan').value = '';
+  }
+
+  function hapusSatu(index){
+    dataAbsen.splice(index, 1);
+    localStorage.setItem('absenKelas', JSON.stringify(dataAbsen));
+    tampilkan();
+  }
+
+  function hapusSemua(){
+    if(confirm('Yakin hapus semua data absen?')){
+      dataAbsen = [];
+      localStorage.removeItem('absenKelas');
+      tampilkan();
+    }
+  }
+
+  function tampilkan(){
+    const tbody = document.getElementById('tabelAbsen');
+    tbody.innerHTML = '';
+    let hadir=0, izin=0, sakit=0, alpa=0;
+
+    dataAbsen.forEach((d, i) => {
+      if(d.status==='Hadir') hadir++;
+      if(d.status==='Izin') izin++;
+      if(d.status==='Sakit') sakit++;
+      if(d.status==='Alpa') alpa++;
+
+      tbody.innerHTML += `<tr>
+        <td>${i+1}</td>
+        <td>${d.nama}</td>
+        <td>${d.nis}</td>
+        <td>${d.kelas}</td>
+        <td>${d.tanggal}</td>
+        <td>${d.status}</td>
+        <td>${d.keterangan || '-'}</td>
+        <td><button class="btn-hapus" onclick="hapusSatu(${i})">Hapus</button></td>
+      </tr>`;
+    });
+
+    document.getElementById('jmlHadir').textContent = hadir;
+    document.getElementById('jmlIzin').textContent = izin;
+    document.getElementById('jmlSakit').textContent = sakit;
+    document.getElementById('jmlAlpa').textContent = alpa;
+    document.getElementById('jmlTotal').textContent = dataAbsen.length;
+  }
+
+  tampilkan();
+</script>
+</body>
+</html>
